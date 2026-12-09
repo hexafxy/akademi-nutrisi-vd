@@ -185,6 +185,10 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 </main>
 
 <style>
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);max-width:min(92vw,520px);background:#01772D;color:#fff;border-radius:16px;padding:12px 18px;font:600 15px/1.4 var(--fb);box-shadow:0 12px 30px rgba(0,4,91,.3);z-index:30}
+</style>
+<div class="toast" id="toast" role="status" hidden></div>
+<style>
 .foot{border-top:1px solid var(--line);background:var(--card)}
 .foot .wrap{padding-block:20px;display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:center}
 .foot p{margin:0;font-size:13px;color:var(--mut);max-width:62ch}
@@ -310,8 +314,10 @@ function writeDb(rec){return wq=wq.catch(()=>{}).then(async()=>{if(!db||!uid||no
     await ref.set({...d,kuis:cur});markSynced(rec.id);return true}catch(e){if(e&&e.code==='invalid_argument'){noWrite=true;return false}if(e&&e.code==='unavailable'&&k===0){await new Promise(r=>setTimeout(r,800));continue}return false}}return false})}
 async function saveRemote(rec){if(BE==='local'||(BE==='db'&&(!uid||noWrite))){saveState=noWrite?'ro':'local';renderSaveNote();return}
   saveState='busy';renderSaveNote();const ok=BE==='sheet'?await writeSheet(rec):await writeDb(rec);saveState=ok?'ok':(noWrite?'ro':'fail');renderSaveNote();if(ok&&BE==='sheet')loadSheet()}
-async function pushPending(){if(pushed)return;pushed=true;const ids=new Set((remoteRows||[]).map(r=>r.id));
-  for(const r of store.get('vdkuis_hasil',[]).filter(valid)){if(!r.synced&&!ids.has(r.id)){BE==='sheet'?await writeSheet(norm(r)):await writeDb(norm(r))}}if(BE==='sheet')loadSheet()}
+let toastT=null;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true},7000)}
+async function pushPending(){if(pushed)return;pushed=true;const ids=new Set((remoteRows||[]).map(r=>r.id));let sent=0;
+  for(const r of store.get('vdkuis_hasil',[]).filter(valid)){if(!r.synced&&!ids.has(r.id)){const ok=BE==='sheet'?await writeSheet(norm(r)):await writeDb(norm(r));if(ok)sent++}else if(!r.synced&&ids.has(r.id))markSynced(r.id)}
+  if(BE==='sheet')loadSheet();if(sent)toast(sent>1?`${sent} skor lamamu sudah masuk ke papan skor. Terima kasih!`:'Skor lamamu sudah masuk ke papan skor. Terima kasih!')}
 function renderSync(){const m={on:['on','Papan skor bersama aktif. Skor semua peserta tampil di sini.'],wait:['wait','Memuat papan skor...'],slow:['wait','Papan skor belum bisa dijangkau. Data mungkin belum terbaru.'],off:['','Papan skor bersama belum aktif. Yang tampil adalah skor di perangkat ini.'],init:['wait','Menyiapkan papan skor...']}[syncState]||['',''];
   $('#syncDot').className='dot '+m[0];$('#syncTxt').textContent=m[1]+(noWrite&&syncState==='on'?' Akunmu hanya bisa melihat.':'');$('#kRefresh').hidden=BE!=='sheet'}
 async function initBackend(){
