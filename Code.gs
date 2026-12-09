@@ -3,6 +3,7 @@
  * Backend Google Apps Script: menyimpan skor ke Google Sheet ini dan mengirim papan skor.
  * Tab "Skor Kuis" dibuat otomatis saat skor pertama masuk.
  */
+const SHEET_ID = '1fs4qRnSOr9SHqRzIvsX5KfNV77gIAgnf1ilz6fx2S0U'; // Google Sheet "Skor Kuis Produk VitaminDiskon"
 const SHEET_NAME = 'Skor Kuis';
 const HEADERS = ['ID', 'Waktu', 'Nama', 'Divisi', 'Benar', 'Total soal', 'Nilai', 'Julukan', 'Jawaban (1=benar)'];
 
@@ -39,7 +40,7 @@ function json_(obj) {
 }
 
 function sheet_() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(SHEET_NAME);
   if (!sh) sh = ss.insertSheet(SHEET_NAME);
   if (sh.getLastRow() === 0) {
