@@ -1,32 +1,23 @@
-# Akademi Nutrisi VitaminDiskon
+# Kuis Produk VitaminDiskon
 
-Game Product Knowledge VitaminDiskon: pretest 25 soal, 17 kartu nutrisi lengkap dengan produk VitaminDiskon, post test, julukan, dan rekap skor semua peserta.
+Kuis singkat Product Knowledge VitaminDiskon: isi nama, jawab 15 soal produk, lihat skor dan julukan. Ada papan skor untuk semua peserta.
+
+Link game: https://hexafxy.github.io/akademi-nutrisi-vd/
 
 ## Isi repo
-- `index.html`: game-nya.
-- `config.js`: tempat menempel URL Google Apps Script supaya skor semua peserta tersimpan di Google Sheet.
-- `Code.gs`: kode untuk Google Apps Script. Tidak dipakai oleh GitHub, hanya disimpan di sini sebagai arsip.
+- `index.html`: kuisnya.
+- `config.js`: tempat menempel URL Google Apps Script supaya skor semua peserta masuk ke papan skor bersama.
+- `Code.gs`: kode untuk Google Apps Script (arsip, tidak dipakai oleh GitHub).
 
-## 1. Siapkan penyimpanan skor (Google Sheet)
-1. Buat Google Sheet baru, misalnya "Rekap PK VitaminDiskon".
-2. Buka menu Ekstensi > Apps Script.
-3. Hapus isi Code.gs bawaan, tempel isi file `Code.gs` dari repo ini, lalu simpan.
-4. Klik Deploy > Deployment baru > pilih jenis Aplikasi web.
-5. Set "Execute as" ke Saya dan "Who has access" ke Siapa saja. Klik Deploy dan izinkan akses.
-6. Salin URL yang berakhiran `/exec`.
+## Mengaktifkan papan skor bersama (Google Sheet)
+1. Buat Google Sheet baru, buka menu Ekstensi > Apps Script.
+2. Hapus isi Code.gs bawaan, tempel isi file `Code.gs` dari repo ini, simpan.
+3. Deploy > Deployment baru > Aplikasi web. Execute as: Saya. Who has access: Siapa saja. Deploy, lalu izinkan akses.
+4. Salin URL yang berakhiran `/exec`.
+5. Di repo ini, edit `config.js`, tempel URL itu di antara tanda kutip pada `window.VD_SHEET_API = '';`, lalu Commit changes.
 
-## 2. Hubungkan game ke Sheet
-1. Di repo ini, buka `config.js`, klik ikon pensil (Edit).
-2. Tempel URL `/exec` di antara tanda kutip pada baris `window.VD_SHEET_API = '';`.
-3. Klik Commit changes.
-
-## 3. Aktifkan GitHub Pages
-1. Buka Settings > Pages.
-2. Di "Build and deployment", pilih Source: Deploy from a branch, Branch: main, folder: / (root). Klik Save.
-3. Tunggu 1 sampai 2 menit. Link game muncul di halaman itu, formatnya `https://NAMA-AKUN.github.io/NAMA-REPO/`.
+Selama `config.js` kosong, kuis tetap bisa dimainkan, tapi skor hanya tersimpan di perangkat masing-masing.
 
 ## Catatan
-- Rekap skor bisa dilihat dari tombol "Lihat rekap skor" di game atau langsung di tab "Skor" pada Google Sheet.
-- Hapus baris uji coba langsung dari Google Sheet.
-- Setelah mengubah kode Apps Script, buka Deploy > Kelola deployment > Edit > Versi baru supaya URL `/exec` tetap sama.
-- Siapa pun yang punya link game bisa bermain dan melihat rekap. Jangan bagikan link ke luar tim kalau rekap ingin tetap internal.
+- Data lengkap ada di tab "Skor Kuis" pada Google Sheet. Hapus baris uji coba dari sana.
+- Siapa pun yang punya link bisa main dan melihat papan skor.
