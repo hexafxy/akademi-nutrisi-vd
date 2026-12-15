@@ -163,6 +163,9 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .del{min-height:36px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--mut);font:600 13px var(--fb);padding:0 12px;cursor:pointer}.del.arm{background:#D0011B;border-color:#D0011B;color:#fff}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:20px;padding:28px;text-align:center;color:var(--mut)}
 .hard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px 18px}.hard h2{font-size:22px;margin-bottom:8px}.hard ol{margin:0;padding-left:20px;display:grid;gap:6px}.hard li span{color:var(--mut)}
+.when{display:flex;flex-wrap:wrap;gap:8px}.chip{min-height:40px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 14px var(--fb);padding:0 14px;cursor:pointer}.chip:hover{border-color:var(--acc)}.chip[aria-pressed=true]{background:var(--vb);border-color:var(--vb);color:#fff}
+.range{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.range label{display:grid;gap:4px;font-size:14px;color:var(--mut);flex:1 1 160px;max-width:240px}.range input{min-height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:16px var(--fb);padding:0 12px}
+.wnote{font-size:14px;color:var(--mut);margin:-4px 0 0}.wnote b{color:var(--ink)}
 #csvBox{width:100%;min-height:120px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:13px/1.4 ui-monospace,monospace;padding:10px}
 @media(max-width:600px){.stats{grid-template-columns:1fr 1fr}.stats .st.hl{grid-column:1/-1}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.1em;font-weight:800;color:var(--mut)}.stack td:empty{display:none}}
 </style>
@@ -171,6 +174,20 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
     <div><h1>Papan <i class="ac">skor</i>.</h1><p class="sync"><span class="dot" id="syncDot"></span><span id="syncTxt">Menyiapkan papan skor...</span></p></div>
     <button type="button" class="btn ghost" data-go="start">Kembali</button>
   </div>
+  <div class="when" id="kWhen" role="group" aria-label="Pilih periode">
+    <button type="button" class="chip" data-w="all">Semua waktu</button>
+    <button type="button" class="chip" data-w="today">Hari ini</button>
+    <button type="button" class="chip" data-w="yest">Kemarin</button>
+    <button type="button" class="chip" data-w="7">7 hari terakhir</button>
+    <button type="button" class="chip" data-w="30">30 hari terakhir</button>
+    <button type="button" class="chip" data-w="month">Bulan ini</button>
+    <button type="button" class="chip" data-w="custom">Pilih tanggal</button>
+  </div>
+  <div class="range" id="kRange" hidden>
+    <label>Dari tanggal<input type="date" id="kFrom"></label>
+    <label>Sampai tanggal<input type="date" id="kTo"></label>
+  </div>
+  <p class="wnote" id="kWnote" aria-live="polite"></p>
   <div class="stats" id="kStats"></div>
   <div class="tools">
     <input id="kQ" type="search" placeholder="Cari nama atau divisi" aria-label="Cari nama atau divisi">
@@ -203,7 +220,7 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 <script>if(!window.VD_SHEET_API)window.VD_SHEET_API='https://script.google.com/macros/s/AKfycbw76d5VcB-PJbR1wX8p-a7kjb7EjNoIutDmq7OHaOFBfIvhOtXFR6RWSi3OY1dWYBxTJA/exec';</script>
 <script>
 {
-const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
@@ -271,7 +288,9 @@ const tier=s=>TIERS.find(t=>s>=t.min)||TIERS[TIERS.length-1];
 const range=i=>i===0?`${TIERS[0].min} benar`:`${TIERS[i].min} sampai ${TIERS[i-1].min-1} benar`;
 const nilai=ok=>Math.round(ok/N*100);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const fmtDate=t=>{try{return t?new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}catch(e){return ''}};
+const fmtDate=t=>{try{if(!t)return '';const d=new Date(t),o={day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'};if(d.getFullYear()!==new Date().getFullYear())o.year='numeric';return d.toLocaleString('id-ID',o)}catch(e){return ''}};
+const fmtFull=t=>{try{return t?new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):''}catch(e){return ''}};
+const fmtDay=t=>{try{return new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})}catch(e){return ''}};
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
 const fresh=()=>({v:3,stage:'start',name:'',div:'',pick:[],opt:{},idx:0,ans:{},rid:null});
@@ -369,26 +388,46 @@ async function initBackend(){
 /* ---------- Papan skor ---------- */
 let armed=null,armT=null;
 function allRows(){const m=new Map();(remoteRows||[]).forEach(r=>m.set(r.id,r));store.get('vdkuis_hasil',[]).filter(valid).forEach(r=>{if(!m.has(r.id))m.set(r.id,norm({...r,src:'local'}))});return [...m.values()]}
-function renderPapan(){renderSync();const all=allRows(),n=all.length,q=$('#kQ').value.trim().toLowerCase();
+/* Filter waktu (tanggal lokal perangkat) */
+const day0=(t,add)=>{const d=new Date(t);return new Date(d.getFullYear(),d.getMonth(),d.getDate()+(add||0)).getTime()};
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fromYmd=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?new Date(+m[1],+m[2]-1,+m[3]).getTime():NaN};
+const WS=['all','today','yest','7','30','month','custom'];
+let W=store.get('vdkuis_waktu',null);if(!W||typeof W!=='object'||!WS.includes(W.w))W={w:'all',from:'',to:''};
+function period(){const now=Date.now(),t0=day0(now),span=(a,b)=>{const l=day0(b,-1);return a===l?fmtDay(a):fmtDay(a)+' sampai '+fmtDay(l)};
+  switch(W.w){case 'today':return{a:t0,b:day0(now,1),t:'hari ini',d:fmtDay(t0)};
+    case 'yest':return{a:day0(now,-1),b:t0,t:'kemarin',d:fmtDay(day0(now,-1))};
+    case '7':return{a:day0(now,-6),b:day0(now,1),t:'7 hari terakhir',d:span(day0(now,-6),day0(now,1))};
+    case '30':return{a:day0(now,-29),b:day0(now,1),t:'30 hari terakhir',d:span(day0(now,-29),day0(now,1))};
+    case 'month':{const d=new Date(now),a=new Date(d.getFullYear(),d.getMonth(),1).getTime();return{a,b:day0(now,1),t:'bulan ini',d:span(a,day0(now,1))}}
+    case 'custom':{let a=fromYmd(W.from),z=fromYmd(W.to);if(isNaN(a)&&isNaN(z))return null;if(isNaN(a))a=0;if(isNaN(z))z=t0;if(a>z)[a,z]=[z,a];const b=day0(z,1);return{a,b,t:'periode pilihan',d:a?span(a,b):'sampai '+fmtDay(z)}}}
+  return null}
+const inPeriod=(r,p)=>!p||(r.at>=p.a&&r.at<p.b);
+function renderWhen(){$$('#kWhen .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.w===W.w)));$('#kRange').hidden=W.w!=='custom';const t=ymd(Date.now());$('#kFrom').max=t;$('#kTo').max=t;$('#kFrom').value=W.from||'';$('#kTo').value=W.to||''}
+function setWhen(w){W.w=w;if(w==='custom'&&!W.from&&!W.to){W.from=ymd(day0(Date.now(),-6));W.to=ymd(Date.now())}store.set('vdkuis_waktu',W);renderPapan()}
+function renderPapan(){renderSync();renderWhen();const every=allRows(),p=period(),all=every.filter(r=>inPeriod(r,p)),n=all.length,q=$('#kQ').value.trim().toLowerCase();
+  $('#kWnote').innerHTML=!p?`Menampilkan <b>semua waktu</b>: ${every.length} skor.`:`Menampilkan <b>${esc(p.t)}</b> (${esc(p.d)}): ${n} dari ${every.length} skor.`;
   const avg=n?all.reduce((s,r)=>s+r.ok,0)/n:0,top=n?Math.max(...all.map(r=>r.ok)):0;
   $('#kStats').innerHTML=`<div class="st"><span>Peserta</span><b>${n}</b></div><div class="st"><span>Rata-rata benar</span><b>${(Math.round(avg*10)/10).toLocaleString('id-ID')} / ${N}</b></div><div class="st hl"><span>Skor tertinggi</span><b>${top} / ${N}</b></div>`;
   const rows=all.filter(r=>!q||r.name.toLowerCase().includes(q)||r.div.toLowerCase().includes(q)).sort((a,b)=>b.ok-a.ok||a.at-b.at);
   const canDel=r=>r.src==='local'||(r.src==='db'&&(owner||(uid&&r.owner===uid)));
-  $('#kTable').innerHTML=!n?'<div class="empty"><b style="font:800 20px var(--fh);color:var(--ink)">Belum ada skor.</b><br>Jadilah yang pertama main.</div>':!rows.length?'<div class="empty">Tidak ada nama yang cocok.</div>':
+  $('#kTable').innerHTML=!every.length?'<div class="empty"><b style="font:800 20px var(--fh);color:var(--ink)">Belum ada skor.</b><br>Jadilah yang pertama main.</div>':!n?'<div class="empty"><b style="font:800 20px var(--fh);color:var(--ink)">Belum ada skor di periode ini.</b><br>Coba pilih periode lain.<br><button type="button" class="btn ghost" data-w="all" style="margin-top:12px">Lihat semua waktu</button></div>':!rows.length?'<div class="empty">Tidak ada nama yang cocok.</div>':
    `<table class="stack"><thead><tr><th class="n">#</th><th>Nama</th><th>Divisi</th><th class="n">Benar</th><th>Julukan</th><th>Waktu</th><th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="n" data-l="Peringkat">${i+1}</td><td data-l="Nama"><b>${esc(r.name)}</b>${r.src==='local'?'<span class="lok">perangkat ini</span>':''}</td><td data-l="Divisi">${esc(r.div)}</td><td class="n" data-l="Benar"><b>${r.ok}</b> / ${N}</td><td data-l="Julukan">${esc(tier(r.ok).t)}</td><td data-l="Waktu" style="white-space:nowrap">${esc(fmtDate(r.at))}</td><td data-l="">${canDel(r)?`<button type="button" class="del${armed===r.id?' arm':''}" data-del="${esc(r.id)}">${armed===r.id?'Yakin hapus?':'Hapus'}</button>`:''}</td></tr>`).join('')}</tbody></table>`;
   const withBits=all.filter(r=>r.bits.length===B);const hard=QS.map((qq,i)=>{const asked=withBits.filter(r=>r.bits[i]==='0'||r.bits[i]==='1');const wrong=asked.filter(r=>r.bits[i]==='0').length;return{qq,n:asked.length,p:asked.length?wrong/asked.length*100:0}}).filter(x=>x.p>0).sort((a,b)=>b.p-a.p||b.n-a.n).slice(0,3);
   $('#kHard').hidden=!hard.length;$('#kHard').innerHTML=`<h2>Paling sering <i class="ac">salah</i>.</h2><ol>${hard.map(x=>`<li><b>${esc(x.qq.k)}</b> <span>(${Math.round(x.p)}% dari ${x.n} peserta yang dapat soal ini salah). Jawabannya: ${esc(x.qq.o[x.qq.a])}</span></li>`).join('')}</ol>`}
-$('#kQ').addEventListener('input',renderPapan);$('#kRefresh').addEventListener('click',()=>loadSheet());
+$('#kQ').addEventListener('input',renderPapan);
+$('#v-papan').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b)setWhen(b.dataset.w)});
+['kFrom','kTo'].forEach(id=>$('#'+id).addEventListener('change',()=>{W.from=$('#kFrom').value;W.to=$('#kTo').value;W.w='custom';store.set('vdkuis_waktu',W);renderPapan()}));$('#kRefresh').addEventListener('click',()=>loadSheet());
 $('#kTable').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
   if(armed!==id){armed=id;clearTimeout(armT);armT=setTimeout(()=>{armed=null;renderPapan()},4000);renderPapan();return}
   armed=null;clearTimeout(armT);const row=allRows().find(r=>r.id===id);store.set('vdkuis_hasil',store.get('vdkuis_hasil',[]).filter(r=>r.id!==id));
   if(row&&row.src==='db'&&db&&row.owner){wq=wq.catch(()=>{}).then(async()=>{try{const ref=db.doc('skor/'+row.owner);const s=await ref.get();if(s.exists){const d=s.data()||{};await ref.set({...d,kuis:(d.kuis||[]).filter(a=>a&&a.id!==id)})}}catch(err){}});await wq}
   renderPapan()});
 const cell=v=>{let s=String(v==null?'':v);if(/^[=+\-@]/.test(s))s="'"+s;return /[",\n;]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
-$('#kCsv').addEventListener('click',()=>{const rows=allRows().sort((a,b)=>b.ok-a.ok);
-  const csv=[['Nama','Divisi','Benar','Total','Nilai','Julukan','Waktu']].concat(rows.map(r=>[r.name,r.div,r.ok,N,nilai(r.ok),tier(r.ok).t,fmtDate(r.at)])).map(r=>r.map(cell).join(',')).join('\n');
+$('#kCsv').addEventListener('click',()=>{const p=period(),rows=allRows().filter(r=>inPeriod(r,p)).sort((a,b)=>b.ok-a.ok||a.at-b.at),lbl=p?p.t:'semua waktu';
+  const csv=[['Nama','Divisi','Benar','Total','Nilai','Julukan','Waktu']].concat(rows.map(r=>[r.name,r.div,r.ok,N,nilai(r.ok),tier(r.ok).t,fmtFull(r.at)])).map(r=>r.map(cell).join(',')).join('\n');
   const note=$('#kCsvNote'),box=$('#csvBox');note.hidden=false;const fb=()=>{box.hidden=false;box.value=csv;box.focus();box.select();note.textContent='Salin otomatis tidak diizinkan di sini. Pilih semua teks di kotak lalu salin manual.'};
-  try{navigator.clipboard.writeText(csv).then(()=>{box.hidden=true;note.textContent=`CSV ${rows.length} peserta tersalin.`},fb)}catch(err){fb()}});
+  try{navigator.clipboard.writeText(csv).then(()=>{box.hidden=true;note.textContent=`CSV ${rows.length} peserta (${lbl}) tersalin.`},fb)}catch(err){fb()}});
 
 window.addEventListener('hashchange',()=>{if(location.hash==='#papan'||location.hash==='#rekap')go('papan')});
 if(location.hash==='#papan'||location.hash==='#rekap')go('papan');else home();
