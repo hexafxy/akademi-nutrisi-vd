@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Kuis Produk VitaminDiskon: 15 soal, skor, dan julukan.">
+<meta name="description" content="Kuis Produk VitaminDiskon: 15 soal acak, skor, dan julukan.">
 <title>Kuis Produk VitaminDiskon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,7 +67,7 @@ i.ac{font-family:var(--fa);font-weight:600}
     <div>
       <span class="pill">Kuis Produk</span>
       <h1>Seberapa <i class="ac">kenal</i> kamu sama produk VitaminDiskon?</h1>
-      <p class="lead">15 soal, sekitar 5 menit. Jawab, lihat skormu, dapat julukan. Skor jeblok? Julukannya pedas.</p>
+      <p class="lead">15 soal acak seputar produk VitaminDiskon, termasuk yang paling laris. Soalnya beda-beda tiap main. Skor jeblok? Julukannya pedas.</p>
       <form class="form" id="startForm" autocomplete="off">
         <label for="inName">Siapa namamu?</label>
         <input id="inName" maxlength="40" placeholder="Tulis nama lengkap" required>
@@ -207,24 +207,56 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
+/* Bank soal produk VitaminDiskon. t:1 = produk terlaris (daftar "Terlaris Minggu Ini" vitamindiskon.com, Desember 2026).
+   Setiap main: 7 soal acak dari t:1 + 8 soal acak dari sisanya = 15 soal. */
 const QS=[
-{k:'Vitamin D3 dan K2 sekaligus',q:'Pelanggan ingin vitamin D3 dan K2 dalam satu tablet. Produk yang pas adalah...',o:['Nutrimax Water Dispersible Vitamin D3 Plus K2','Blackmores Bio D3 1000 IU','Nutrimax Kidz Omega 3','Becom Zet'],a:0,e:'Nutrimax D3 Plus K2 berisi keduanya. Blackmores Bio D3 hanya berisi vitamin D3.'},
-{k:'Asam folat plus yodium',q:'Pelanggan program hamil mencari asam folat yang sekaligus ada yodiumnya. Pilih...',o:['Blackmores I-Folic','Blackmores CoQ10 75 mg','Nutrimax Kidz Calcium','Blackmores Odourless Fish Oil 1000'],a:0,e:'Blackmores I-Folic berisi asam folat 500 mcg dan yodium 150 mcg.'},
-{k:'I-Folic dan zat besi',q:'Benar atau salah: Blackmores I-Folic mengandung zat besi.',o:['Benar','Salah'],a:1,e:'Salah. I-Folic hanya berisi asam folat dan yodium. Untuk zat besi, tawarkan Blackmores Pregnancy and Breastfeeding Gold.'},
-{k:'Isi Becom Zet',q:'Becom Zet berisi kombinasi...',o:['Vitamin B kompleks, C, E, dan zinc','Kalsium dan magnesium','Omega 3 EPA dan DHA','Serat dan probiotik'],a:0,e:'Becom Zet berisi B kompleks, vitamin C 750 mg, vitamin E, asam folat, dan zinc.'},
-{k:"Scott's Emulsion",q:'Seorang ibu mencari suplemen anak dari minyak hati ikan kod dengan vitamin A dan D. Produknya...',o:["Scott's Emulsion",'Blackmores CoQ10 75 mg','Balans Fiber and Probiotics Drink','Blackmores I-Folic'],a:0,e:"Scott's Emulsion berbahan minyak hati ikan kod dengan vitamin A, vitamin D, dan omega 3."},
-{k:'Suplemen tulang lengkap',q:'Pelanggan mencari suplemen tulang berisi kalsium, magnesium, dan vitamin D3 sekaligus. Pilih...',o:['Blackmores Calcimag Multi','Blackmores Daily Immune C 500','Nutrimax B Complex','Blackmores Odourless Fish Oil 1000'],a:0,e:'Calcimag Multi berisi kalsium, magnesium, vitamin D3, dan vitamin K1.'},
-{k:'Kolagen untuk kulit',q:'Pelanggan mau suplemen kulit yang mengandung kolagen. Produk yang pas...',o:['Blackmores Ultimate Radiance Skin','Blackmores CoQ10 75 mg','Nutrimax B Complex','CDR Effervescent'],a:0,e:'Ultimate Radiance Skin berisi kolagen, vitamin E, dan ekstrak teh hijau.'},
-{k:'Siapa butuh CoQ10',q:'Blackmores CoQ10 75 mg paling cocok ditawarkan ke...',o:['Pengguna obat kolesterol statin yang ingin jaga jantung','Ibu hamil yang butuh asam folat','Anak yang butuh kalsium','Pelanggan yang cari kolagen'],a:0,e:'CoQ10 mendukung energi sel dan kesehatan jantung. Obat statin bisa menurunkan kadar CoQ10 tubuh.'},
-{k:'Minyak ikan tanpa amis',q:'Pelanggan mau minyak ikan yang tidak bikin bau amis. Pilih...',o:['Blackmores Odourless Fish Oil 1000','Blackmores Calcimag Multi','Becom Zet','Nutrimax Vitamin D3 1000 IU'],a:0,e:'Odourless artinya diformulasikan tanpa bau amis ikan.'},
-{k:'Vitamin D3 untuk anak',q:'Anak susah menelan tablet dan butuh vitamin D3. Pilih...',o:['Nutrimax Vitamin D3 400 IU Syrup','Nutrimax Vitamin D3 4000 IU Tablet','Oxyvit D3 1000 IU Softgel','Blackmores Bio D3 1000 IU'],a:0,e:'Bentuk sirup dengan dosis 400 IU lebih pas untuk anak.'},
-{k:'Minuman serat dan probiotik',q:'Pelanggan ingin bantu pencernaan lewat minuman serat dan probiotik. Produknya...',o:['Balans Active Fiber and Probiotics Drink','Blackmores CoQ10 75 mg','Nutrimax Kidz Calcium','Natur-E Active Beauty 300 IU'],a:0,e:'Balans adalah minuman serat dan probiotik untuk pencernaan.'},
-{k:'Isi Natur-E',q:'Natur-E Active Beauty 300 IU berisi...',o:['Vitamin E alami','Vitamin C','Vitamin D3','Vitamin B12'],a:0,e:'Natur-E berisi vitamin E alami (d-alpha tocopherol) 300 IU untuk kesehatan kulit.'},
-{k:'Multivitamin ibu hamil',q:'Ibu hamil mencari satu suplemen berisi DHA, asam folat, yodium, dan zat besi. Pilih...',o:['Blackmores Pregnancy and Breastfeeding Gold','Blackmores I-Folic','Nutrimax Kidz Omega 3','Holisticare Ester C'],a:0,e:'Pregnancy and Breastfeeding Gold memuat asam folat, DHA, yodium, zat besi, kalsium, dan vitamin D.'},
-{k:'Omega 3 anak',q:'Pelanggan mencari omega 3 khusus anak. Pilih...',o:['Nutrimax Kidz Omega 3','Blackmores CoQ10 75 mg','Blackmores Calcimag Multi','DHC Supplement Calcium'],a:0,e:'Nutrimax Kidz Omega 3 diformulasikan untuk anak.'},
-{k:'Jaminan keaslian',q:'Tagar VitaminDiskon yang menjamin semua produknya asli adalah...',o:['#PastiAsli','#MurahMeriah','#SehatTerus','#DiskonGila'],a:0,e:'#PastiAsli: semua produk asli dari Authorized Seller.'}
+{t:0,k:'Vitamin D3 dan K2 sekaligus',q:'Pelanggan ingin vitamin D3 dan K2 dalam satu tablet. Produk yang pas adalah...',o:['Nutrimax Water Dispersible Vitamin D3 Plus K2','Blackmores Bio D3 1000 IU','Nutrimax Kidz Omega 3','Becom Zet'],a:0,e:'Nutrimax D3 Plus K2 berisi keduanya. Blackmores Bio D3 hanya berisi vitamin D3.'},
+{t:1,k:'Asam folat plus yodium',q:'Pelanggan program hamil mencari asam folat yang sekaligus ada yodiumnya. Pilih...',o:['Blackmores I-Folic','Blackmores CoQ10 75 mg','Nutrimax Kidz Calcium','Blackmores Odourless Fish Oil 1000'],a:0,e:'Blackmores I-Folic berisi asam folat 500 mcg dan yodium 150 mcg.'},
+{t:1,k:'I-Folic dan zat besi',q:'Benar atau salah: Blackmores I-Folic mengandung zat besi.',o:['Benar','Salah'],a:1,e:'Salah. I-Folic hanya berisi asam folat dan yodium. Untuk zat besi, tawarkan Blackmores Pregnancy and Breastfeeding Gold.'},
+{t:0,k:'Isi Becom Zet',q:'Becom Zet berisi kombinasi...',o:['Vitamin B kompleks, C, E, dan zinc','Kalsium dan magnesium','Omega 3 EPA dan DHA','Serat dan probiotik'],a:0,e:'Becom Zet berisi B kompleks, vitamin C 750 mg, vitamin E, asam folat, dan zinc.'},
+{t:0,k:"Scott's Emulsion",q:'Seorang ibu mencari suplemen anak dari minyak hati ikan kod dengan vitamin A dan D. Produknya...',o:["Scott's Emulsion",'Blackmores CoQ10 75 mg','Balans Fiber and Probiotics Drink','Blackmores I-Folic'],a:0,e:"Scott's Emulsion berbahan minyak hati ikan kod dengan vitamin A, vitamin D, dan omega 3."},
+{t:0,k:'Suplemen tulang lengkap',q:'Pelanggan mencari suplemen tulang berisi kalsium, magnesium, dan vitamin D3 sekaligus. Pilih...',o:['Blackmores Calcimag Multi','Blackmores Daily Immune C 500','Nutrimax B Complex','Blackmores Odourless Fish Oil 1000'],a:0,e:'Calcimag Multi berisi kalsium, magnesium, vitamin D3, dan vitamin K1.'},
+{t:1,k:'Kolagen untuk kulit',q:'Pelanggan mau suplemen kulit yang mengandung kolagen. Produk terlaris yang pas...',o:['Blackmores Ultimate Radiance Skin','Blackmores CoQ10 75 mg','Nutrimax B Complex','CDR Effervescent'],a:0,e:'Ultimate Radiance Skin berisi kolagen, vitamin E, dan ekstrak teh hijau.'},
+{t:0,k:'Siapa butuh CoQ10',q:'Blackmores CoQ10 75 mg paling cocok ditawarkan ke...',o:['Pengguna obat kolesterol statin yang ingin jaga jantung','Ibu hamil yang butuh asam folat','Anak yang butuh kalsium','Pelanggan yang cari kolagen'],a:0,e:'CoQ10 mendukung energi sel dan kesehatan jantung. Obat statin bisa menurunkan kadar CoQ10 tubuh.'},
+{t:0,k:'Minyak ikan tanpa amis',q:'Pelanggan mau minyak ikan yang tidak bikin bau amis. Pilih...',o:['Blackmores Odourless Fish Oil 1000','Blackmores Calcimag Multi','Becom Zet','Nutrimax Vitamin D3 1000 IU'],a:0,e:'Odourless artinya diformulasikan tanpa bau amis ikan.'},
+{t:0,k:'Vitamin D3 untuk anak',q:'Anak susah menelan tablet dan butuh vitamin D3. Pilih...',o:['Nutrimax Vitamin D3 400 IU Syrup','Nutrimax Vitamin D3 4000 IU Tablet','Oxyvit D3 1000 IU Softgel','Blackmores Bio D3 1000 IU'],a:0,e:'Bentuk sirup dengan dosis 400 IU lebih pas untuk anak.'},
+{t:0,k:'Minuman serat dan probiotik',q:'Pelanggan ingin bantu pencernaan lewat minuman serat dan probiotik. Produknya...',o:['Balans Active Fiber and Probiotics Drink','Blackmores CoQ10 75 mg','Nutrimax Kidz Calcium','Natur-E Active Beauty 300 IU'],a:0,e:'Balans adalah minuman serat dan probiotik untuk pencernaan.'},
+{t:0,k:'Isi Natur-E',q:'Natur-E Active Beauty 300 IU berisi...',o:['Vitamin E alami','Vitamin C','Vitamin D3','Vitamin B12'],a:0,e:'Natur-E berisi vitamin E alami (d-alpha tocopherol) 300 IU untuk kesehatan kulit.'},
+{t:0,k:'Multivitamin ibu hamil',q:'Ibu hamil mencari satu suplemen berisi DHA, asam folat, yodium, dan zat besi. Pilih...',o:['Blackmores Pregnancy and Breastfeeding Gold','Blackmores I-Folic','Nutrimax Kidz Omega 3','Holisticare Ester C'],a:0,e:'Pregnancy and Breastfeeding Gold memuat asam folat, DHA, yodium, zat besi, kalsium, dan vitamin D.'},
+{t:0,k:'Omega 3 anak',q:'Pelanggan mencari omega 3 khusus anak. Pilih...',o:['Nutrimax Kidz Omega 3','Blackmores CoQ10 75 mg','Blackmores Calcimag Multi','DHC Supplement Calcium'],a:0,e:'Nutrimax Kidz Omega 3 diformulasikan untuk anak.'},
+{t:0,k:'Jaminan keaslian',q:'Tagar VitaminDiskon yang menjamin semua produknya asli adalah...',o:['#PastiAsli','#MurahMeriah','#SehatTerus','#DiskonGila'],a:0,e:'#PastiAsli: semua produk asli dari Authorized Seller.'},
+{t:1,k:'Isi Asthin B-Ond',q:'Asthin B-Ond, salah satu produk terlaris VitaminDiskon, berisi antioksidan bernama...',o:['Astaxanthin','Kolagen','Inulin','Kalsium sitrat'],a:0,e:'Asthin B-Ond berisi astaxanthin alami ditambah ekstrak melon (Extramel) sebagai antioksidan.'},
+{t:1,k:'Asthin B-Ond dan ekstrak melon',q:'Benar atau salah: selain astaxanthin, Asthin B-Ond juga mengandung ekstrak melon.',o:['Benar','Salah'],a:0,e:'Benar. Ekstrak melonnya bernama Extramel.'},
+{t:1,k:'Suplemen antioksidan',q:'Pelanggan mencari suplemen antioksidan untuk membantu menangkal radikal bebas. Produk terlaris yang pas...',o:['Asthin B-Ond','Nutrimax Kidz Calcium','Herbilogy Breastfeeding Tea','Youvit Fibrefix'],a:0,e:'Astaxanthin di Asthin B-Ond bekerja sebagai antioksidan.'},
+{t:1,k:'Isi Blackmores Multivitamins Plus Minerals',q:'Blackmores Multivitamins Plus Minerals berisi...',o:['15 vitamin dan 6 mineral','Vitamin C saja','Kolagen dan vitamin E','Omega 3 dan CoQ10'],a:0,e:'Satu tablet berisi 15 vitamin dan 6 mineral untuk kebutuhan harian orang dewasa.'},
+{t:1,k:'Multivitamin dewasa untuk anak',q:'Benar atau salah: Blackmores Multivitamins Plus Minerals boleh diberikan ke anak di bawah 12 tahun.',o:['Benar','Salah'],a:1,e:"Salah. Produk ini untuk dewasa. Untuk anak, tawarkan Nature's Way Vita Gummies Multi for Kids."},
+{t:1,k:'Aturan minum multivitamin',q:'Aturan minum Blackmores Multivitamins Plus Minerals untuk dewasa adalah...',o:['1 tablet sehari setelah makan','3 tablet sekaligus saat bangun tidur','1 tablet setiap 2 jam','Cukup seminggu sekali'],a:0,e:'Cukup 1 tablet sehari, diminum setelah makan.'},
+{t:1,k:'Multivitamin untuk ibu hamil',q:'Ibu hamil ingin minum Blackmores Multivitamins Plus Minerals. Saran terbaik adalah...',o:['Arahkan ke Blackmores Pregnancy and Breastfeeding Gold yang khusus ibu hamil','Minum 2 tablet sehari biar cepat terasa','Langsung pakai tanpa perlu tanya dokter','Minum bersama kopi pagi'],a:0,e:'Beberapa kandungannya melebihi kebutuhan harian ibu hamil, jadi pilih produk yang diformulasikan khusus kehamilan.'},
+{t:1,k:'Multivitamin plus jintan hitam',q:'Pelanggan ingin multivitamin harian yang juga ada jintan hitamnya. Pilih...',o:['Blackmores Multivitamins Plus Minerals with Habbatussauda','Blackmores I-Folic','Nutrimax B Complex','Blackmores CoQ10 75 mg'],a:0,e:'Habbatussauda adalah jintan hitam. Varian kapsul lunak ini memadukan multivitamin, mineral, dan habbatussauda.'},
+{t:1,k:'Dosis D3 paling tinggi',q:'Di antara produk vitamin D3 terlaris ini, mana yang dosisnya paling tinggi per tablet?',o:['Nutrimax Vitamin D3 4000 IU','Blackmores Bio D3 1000 IU','Nutrimax Vitamin D3 1000 IU','Nutrimax Vitamin D3 400 IU Syrup'],a:0,e:'Nutrimax D3 4000 IU paling tinggi dosisnya, jadi sarankan sesuai anjuran tenaga kesehatan.'},
+{t:1,k:'Kemasan Blackmores Bio D3',q:'Blackmores Bio D3 1000 IU tersedia di VitaminDiskon dalam kemasan...',o:['30 dan 60 kapsul bening','Sirup 120 ml','Tablet effervescent isi 10','Gummy isi 50'],a:0,e:'Bio D3 1000 IU tersedia isi 30 dan 60 clear capsule.'},
+{t:1,k:'Kemasan Nutrimax D3 1000 IU',q:'Nutrimax Vitamin D3 1000 IU dijual dalam kemasan isi...',o:['60 tablet','10 tablet','Sirup 120 ml','200 gummy'],a:0,e:'Nutrimax Vitamin D3 1000 IU tersedia isi 60 tablet.'},
+{t:1,k:'Distributor Blackmores',q:'Produk Blackmores resmi di VitaminDiskon terdaftar BPOM lewat distributor...',o:['Kalbe','Soho','Darya Varia','Bayer'],a:0,e:'Produk Blackmores di VitaminDiskon mencantumkan BPOM Kalbe (Kalbe Blackmores Nutrition).'},
+{t:1,k:'Isi lain Ultimate Radiance Skin',q:'Selain kolagen, Blackmores Ultimate Radiance Skin juga berisi...',o:['Vitamin E dan ekstrak teh hijau','Zat besi dan asam folat','Probiotik','Kalsium dan magnesium'],a:0,e:'Ultimate Radiance Skin memadukan kolagen, vitamin E, ekstrak teh hijau, dan antioksidan lain.'},
+{t:0,k:'Tensimeter digital',q:'Selain suplemen, VitaminDiskon juga menjual alat kesehatan. Untuk cek tekanan darah di rumah, produknya...',o:['Omron Tensimeter Digital HEM-7156T','Blackmores CoQ10 75 mg','Herbilogy Lessrol Tea','Blackmores Fish Oil Mini Caps'],a:0,e:'Omron HEM-7156T adalah tensimeter digital untuk mengukur tekanan darah.'},
+{t:0,k:'Gummy elderberry',q:'Pelanggan mencari gummy elderberry untuk daya tahan tubuh. Pilih...',o:['Sambucol Black Elderberry Gummies','Pome Apple Cider Vinegar Gummy',"Nature's Way Vita Gummies Multi for Kids",'Natur-E Active Beauty 300 IU'],a:0,e:'Sambucol berbahan black elderberry dan masuk kategori imunitas di VitaminDiskon.'},
+{t:0,k:'Multivitamin gummy anak',q:'Anak susah minum tablet, ibunya mencari multivitamin bentuk gummy. Pilih...',o:["Nature's Way Vita Gummies Multi for Kids",'Blackmores Multivitamins Plus Minerals','Nutrimax Vitamin D3 4000 IU','Becom Zet'],a:0,e:"Nature's Way Vita Gummies Multi for Kids adalah multivitamin gummy untuk anak."},
+{t:0,k:'Teh pelancar ASI',q:'Ibu menyusui ingin teh herbal untuk membantu melancarkan ASI. Produknya...',o:['Herbilogy Breastfeeding Tea','Herbilogy Laxa Tea','Herbilogy Lessrol Tea','Balans Lite Fiber and Probiotics Drink'],a:0,e:'Herbilogy Breastfeeding Tea untuk melancarkan ASI. Versi kapsulnya: Herbilogy Lactation Support.'},
+{t:0,k:'Serat psyllium',q:'Pelanggan mencari minuman serbuk serat dengan psyllium husk dan inulin. Pilih...',o:['Youvit Fibrefix','Asthin B-Ond','Blackmores Bio D3 1000 IU','Redoxon Kids Vit C 200 mg'],a:0,e:'Youvit Fibrefix adalah minuman serbuk psyllium husk dan inulin.'},
+{t:0,k:'Gummy cuka apel',q:'Pome ACV Gummy berisi...',o:['Apple cider vinegar (cuka apel)','Vitamin D3','Kolagen','Zat besi'],a:0,e:'Pome adalah gummy apple cider vinegar rasa yoghurt.'},
+{t:0,k:'Vitamin C anak',q:'Seorang ibu mencari vitamin C tablet khusus anak. Pilih...',o:['Redoxon Kids Vit C 200 mg','Blackmores Daily Immune C 500','Holisticare Ester C','Blackmores Multivitamins Plus Minerals'],a:0,e:'Redoxon Kids Vit C 200 mg dibuat khusus untuk anak.'},
+{t:0,k:'Vitamin C, D3, dan zinc',q:'Pelanggan ingin vitamin C, D3, dan zinc dalam satu kapsul. Pilih...',o:['Vitalife C+D3+Zinc','Nutrimax B Complex','Blackmores CoQ10 75 mg','Natur-E Active Beauty 300 IU'],a:0,e:'Vitalife C+D3+Zinc menggabungkan ketiganya dalam satu kapsul.'},
+{t:0,k:'Minyak ikan kapsul kecil',q:'Pelanggan susah menelan kapsul besar tapi ingin minyak ikan. Pilih...',o:['Blackmores Fish Oil Mini Caps Odourless','Blackmores Odourless Fish Oil 1000','Blackmores Calcimag Multi','Asthin B-Ond'],a:0,e:'Mini Caps berukuran lebih kecil sehingga lebih mudah ditelan.'},
+{t:0,k:'Kemasan Odourless Fish Oil',q:'Blackmores Odourless Fish Oil 1000 di VitaminDiskon tersedia isi...',o:['90 dan 180 kapsul','10 dan 20 kapsul','Sirup 200 ml','7 sachet'],a:0,e:'Tersedia isi 90 dan 180 kapsul.'},
+{t:0,k:'Elevit kapsul lunak',q:'Varian Elevit berbentuk kapsul lunak untuk ibu hamil di VitaminDiskon bernama...',o:['Elevit Pregnancy','Elevit Kids','Elevit Sport','Elevit Beauty'],a:0,e:'Elevit Pregnancy 30 kapsul lunak. Ada juga Elevit Multivitamin Mineral dan Trace Elemen versi tablet.'},
+{t:0,k:'Kapsul herbal sendi',q:'Pelanggan mencari kapsul herbal untuk kesehatan sendi. Pilih...',o:['Herbilogy Healthy Joint','Herbilogy Healthy Skin','Herbilogy Laxa Tea','Herbilogy Breastfeeding Tea'],a:0,e:'Herbilogy Healthy Joint adalah kapsul herbal untuk kesehatan sendi.'},
+{t:0,k:'Madu untuk pencernaan',q:'Produk madu herbal untuk menjaga kesehatan pencernaan di VitaminDiskon adalah...',o:['Madu Vitagerd','Blackmores CoQ10 75 mg','Nutrimax Kidz Calcium','Rosken Dry Skin Lotion'],a:0,e:'Madu Vitagerd adalah madu herbal untuk menjaga kesehatan pencernaan.'},
+{t:0,k:'Isi Daily Immune C 500',q:'Angka 500 pada Blackmores Daily Immune C 500 menunjukkan...',o:['Kandungan vitamin C 500 mg','Isi 500 kapsul','Vitamin D 500 IU','Harga Rp500'],a:0,e:'Daily Immune C 500 berisi vitamin C 500 mg per kapsul.'},
+{t:0,k:'Kalsium anak',q:'Suplemen kalsium khusus anak dari Nutrimax adalah...',o:['Nutrimax Kidz Calcium','Nutrimax B Complex','Nutrimax Vitamin D3 4000 IU','Nutrimax Mother'],a:0,e:'Nutrimax Kidz Calcium diformulasikan untuk anak.'},
+{t:0,k:'Bentuk CDR',q:'CDR di VitaminDiskon tersedia dalam bentuk...',o:['Tablet effervescent','Sirup','Kapsul lunak','Gummy'],a:0,e:'CDR berbentuk tablet effervescent yang dilarutkan dalam air.'},
+{t:0,k:"Varian Scott's Emulsion",q:"Scott's Emulsion tersedia dalam varian Original dan...",o:['Vita Orange','Strawberry Kids','Mint Fresh','Honey Lemon'],a:0,e:"Scott's Emulsion ada varian Original dan Vita Orange (rasa jeruk)."}
 ];
-const N=QS.length;
+const N=15,B=QS.length,NTOP=7;
 const TIERS=[
 {min:15,t:'Profesor VitaminDiskon',d:'Sempurna. Semua produk hafal di luar kepala. Siap-siap jadi tempat bertanya satu kantor.'},
 {min:13,t:'Master Produk',d:'Hampir sempurna. Pelanggan pasti betah ngobrol sama kamu.'},
@@ -242,10 +274,12 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const fmtDate=t=>{try{return t?new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}catch(e){return ''}};
 const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 
-const fresh=()=>({stage:'start',name:'',div:'',order:[],opt:{},idx:0,ans:{},rid:null});
-let S=store.get('vdkuis_state',null);if(!S||typeof S!=='object'||!S.stage)S=fresh();
+const fresh=()=>({v:3,stage:'start',name:'',div:'',pick:[],opt:{},idx:0,ans:{},rid:null});
+let S=store.get('vdkuis_state',null);if(!S||typeof S!=='object'||!S.stage||S.v!==3||!Array.isArray(S.pick))S=fresh();
 const save=()=>store.set('vdkuis_state',S);
-const correct=()=>QS.reduce((s,q,i)=>s+(S.ans[i]===q.a?1:0),0);
+const correct=()=>S.pick.reduce((s,i)=>s+(QS[i]&&S.ans[i]===QS[i].a?1:0),0);
+const idxs=f=>QS.map((q,i)=>i).filter(i=>f(QS[i]));
+function pickQuestions(){const top=shuffle(idxs(q=>q.t)).slice(0,NTOP),rest=shuffle(idxs(q=>!q.t)).slice(0,N-NTOP);return shuffle(top.concat(rest))}
 
 function show(v){['start','quiz','result','papan'].forEach(x=>{$('#v-'+x).hidden=x!==v});window.scrollTo(0,0)}
 function home(){if(S.stage==='quiz'){renderQuiz();show('quiz')}else if(S.stage==='done'){renderResult();show('result')}else{renderStart();show('start')}}
@@ -256,26 +290,26 @@ function renderStart(){$('#tierList').innerHTML=TIERS.map((t,i)=>`<div class="tl
 $('#startForm').addEventListener('submit',e=>{e.preventDefault();
   const name=$('#inName').value.trim().replace(/\s+/g,' ').slice(0,40);if(!name){$('#inName').focus();return}
   S=fresh();S.name=name;S.div=$('#inDiv').value.trim().slice(0,40);S.stage='quiz';
-  S.order=shuffle(QS.map((_,i)=>i));S.opt=Object.fromEntries(QS.map((q,i)=>[i,shuffle(q.o.map((_,j)=>j))]));
+  S.pick=pickQuestions();S.opt=Object.fromEntries(S.pick.map(i=>[i,shuffle(QS[i].o.map((_,j)=>j))]));
   save();$('#inName').value='';$('#inDiv').value='';renderQuiz();show('quiz')});
 
-function renderQuiz(){const qi=S.order[S.idx],q=QS[qi];if(!q)return;const ans=S.ans[qi],done=ans!==undefined;
+function renderQuiz(){const qi=S.pick[S.idx],q=QS[qi];if(!q)return;const ans=S.ans[qi],done=ans!==undefined;
   $('#qCount').textContent=`Soal ${S.idx+1} dari ${N}`;$('#qBar').style.width=(S.idx/N*100)+'%';
   $('#qTag').textContent=`${correct()} benar sejauh ini`;$('#qText').textContent=q.q;
   $('#qOpts').innerHTML=S.opt[qi].map((oi,k)=>{let c='opt';if(done){if(oi===q.a)c+=' ok';else if(oi===ans)c+=' no'}
     return `<button type="button" class="${c}" data-o="${oi}"${done?' disabled':''}><span class="key">${'ABCD'[k]}</span><span>${esc(q.o[oi])}</span></button>`}).join('');
   $('#qFb').hidden=!done;if(done){$('#qFbT').textContent=ans===q.a?'Tepat!':'Belum tepat. Jawabannya: '+q.o[q.a]+'.';$('#qFbE').textContent=q.e}
   $('#qNext').disabled=!done;$('#qNext').textContent=S.idx===N-1?'Lihat skor':'Lanjut'}
-$('#qOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const qi=S.order[S.idx];if(S.ans[qi]!==undefined)return;
+$('#qOpts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||b.disabled)return;const qi=S.pick[S.idx];if(S.ans[qi]!==undefined)return;
   S.ans[qi]=+b.dataset.o;save();renderQuiz();$('#qNext').focus()});
-$('#qNext').addEventListener('click',()=>{const qi=S.order[S.idx];if(S.ans[qi]===undefined)return;
+$('#qNext').addEventListener('click',()=>{const qi=S.pick[S.idx];if(S.ans[qi]===undefined)return;
   if(S.idx<N-1){S.idx++;save();renderQuiz();window.scrollTo(0,0)}else finish()});
 document.addEventListener('keydown',e=>{if($('#v-quiz').hidden)return;const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA')return;
   const m={a:0,b:1,c:2,d:3,'1':0,'2':1,'3':2,'4':3}[e.key.toLowerCase()];if(m===undefined)return;
   const bs=document.querySelectorAll('#qOpts .opt');if(bs[m]&&!bs[m].disabled)bs[m].click()});
 
 function finish(){S.stage='done';const ok=correct();
-  const rec={id:S.rid||rid(),name:S.name,div:S.div,ok,total:N,bits:QS.map((q,i)=>S.ans[i]===q.a?'1':'0').join(''),at:Date.now()};
+  const rec={id:S.rid||rid(),name:S.name,div:S.div,ok,total:N,bits:QS.map((q,i)=>S.pick.includes(i)?(S.ans[i]===q.a?'1':'0'):'-').join(''),at:Date.now()};
   S.rid=rec.id;save();const loc=store.get('vdkuis_hasil',[]);if(!loc.some(r=>r.id===rec.id)){loc.push(rec);store.set('vdkuis_hasil',loc)}
   renderResult();show('result');saveRemote(rec)}
 function renderResult(){const ok=correct(),t=tier(ok);
@@ -283,7 +317,7 @@ function renderResult(){const ok=correct(),t=tier(ok);
   $('#rTitle').innerHTML=ok>=11?`Mantap, <i class="ac">${esc(S.name.split(' ')[0])}</i>.`:ok>=7?`Lumayan, <i class="ac">${esc(S.name.split(' ')[0])}</i>.`:`Waduh, <i class="ac">${esc(S.name.split(' ')[0])}</i>...`;
   $('#rScore').innerHTML=`${ok}<small> / ${N} benar | nilai ${nilai(ok)}</small>`;
   $('#rNick').textContent=t.t;$('#rDesc').textContent=t.d;
-  const w=QS.map((q,i)=>({q,i})).filter(x=>S.ans[x.i]!==x.q.a);
+  const w=S.pick.map(i=>({q:QS[i],i})).filter(x=>x.q&&S.ans[x.i]!==x.q.a);
   $('#rWrong').innerHTML=w.length?`<h2>Jawaban yang <i class="ac">benar</i>.</h2><ul>${w.map(x=>`<li><b>${esc(x.q.k)}</b>: ${esc(x.q.o[x.q.a])}</li>`).join('')}</ul>`:'<h2>Semua <i class="ac">benar</i>.</h2><p class="save">Tidak ada yang perlu diulang. Pamer ke tim sekarang.</p>';
   renderSaveNote()}
 let saveState='';
@@ -298,7 +332,7 @@ let BE='local',remoteRows=null,syncState='init',noWrite=false,pushed=false,db=nu
 const API=(()=>{try{const u=String(window.VD_SHEET_API||'').trim();return /^https:\/\/script\.google\.com\/(a\/macros\/[^\/]+|macros)\/s\/[\w-]+\/exec$/.test(u)?u:''}catch(e){return ''}})();
 const hasGS=()=>{try{return !!(window.google&&google.script&&google.script.run)}catch(e){return false}};
 const valid=r=>r&&typeof r==='object'&&r.id!=null&&String(r.id)!==''&&r.name!=null&&String(r.name)!==''&&Number.isFinite(+r.ok);
-const norm=r=>({id:String(r.id).slice(0,40),name:String(r.name).slice(0,40),div:String(r.div||'').slice(0,40),ok:Math.max(0,Math.min(N,Math.round(+r.ok))),bits:/^[01]+$/.test(String(r.bits||''))?String(r.bits):'',at:+r.at||0,owner:r.owner||null,src:r.src||'local'});
+const norm=r=>({id:String(r.id).slice(0,40),name:String(r.name).slice(0,40),div:String(r.div||'').slice(0,40),ok:Math.max(0,Math.min(N,Math.round(+r.ok))),bits:/^[01-]+$/.test(String(r.bits||''))?String(r.bits):'',at:+r.at||0,owner:r.owner||null,src:r.src||'local'});
 const markSynced=id=>{const l=store.get('vdkuis_hasil',[]);l.forEach(r=>{if(r.id===id)r.synced=true});store.set('vdkuis_hasil',l)};
 function gs(fn,arg){return new Promise((res,rej)=>{try{const r=google.script.run.withSuccessHandler(res).withFailureHandler(rej);arg===undefined?r[fn]():r[fn](arg)}catch(e){rej(e)}})}
 const sheetGet=()=>hasGS()?gs('ambilRekap'):fetch(API+'?aksi=rekap',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('http');return r.json()}).then(j=>{if(!j||j.ok===false)throw new Error('api');return j.data});
@@ -307,7 +341,7 @@ let sheetBusy=false;
 function loadSheet(){if(sheetBusy)return;sheetBusy=true;if(!remoteRows){syncState='wait';renderSync()}
   sheetGet().then(rows=>{remoteRows=(Array.isArray(rows)?rows:[]).filter(valid).map(r=>norm({...r,src:'sheet'}));syncState='on'}).catch(()=>{syncState=remoteRows?'slow':'off'})
   .then(()=>{sheetBusy=false;renderSync();if(!$('#v-papan').hidden)renderPapan()})}
-const writeSheet=rec=>wq=wq.catch(()=>{}).then(()=>sheetPost({id:rec.id,name:rec.name,div:rec.div,ok:rec.ok,total:N,bits:rec.bits,julukan:tier(rec.ok).t}).then(()=>{markSynced(rec.id);return true},()=>false));
+const writeSheet=rec=>wq=wq.catch(()=>{}).then(()=>sheetPost({id:rec.id,name:rec.name,div:rec.div,ok:rec.ok,total:N,bits:rec.bits,julukan:tier(rec.ok).t,at:rec.at}).then(()=>{markSynced(rec.id);return true},()=>false));
 function writeDb(rec){return wq=wq.catch(()=>{}).then(async()=>{if(!db||!uid||noWrite)return false;let ref;try{ref=db.doc('skor/'+uid)}catch(e){noWrite=true;return false}
   for(let k=0;k<2;k++){try{const s=await ref.get();const d=s.exists&&s.data()?s.data():{};const cur=Array.isArray(d.kuis)?d.kuis.filter(valid).map(x=>({...x})):[];
     if(!cur.some(a=>a.id===rec.id))cur.push({id:rec.id,name:rec.name,div:rec.div,ok:rec.ok,bits:rec.bits,at:rec.at});
@@ -342,8 +376,8 @@ function renderPapan(){renderSync();const all=allRows(),n=all.length,q=$('#kQ').
   const canDel=r=>r.src==='local'||(r.src==='db'&&(owner||(uid&&r.owner===uid)));
   $('#kTable').innerHTML=!n?'<div class="empty"><b style="font:800 20px var(--fh);color:var(--ink)">Belum ada skor.</b><br>Jadilah yang pertama main.</div>':!rows.length?'<div class="empty">Tidak ada nama yang cocok.</div>':
    `<table class="stack"><thead><tr><th class="n">#</th><th>Nama</th><th>Divisi</th><th class="n">Benar</th><th>Julukan</th><th>Waktu</th><th></th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="n" data-l="Peringkat">${i+1}</td><td data-l="Nama"><b>${esc(r.name)}</b>${r.src==='local'?'<span class="lok">perangkat ini</span>':''}</td><td data-l="Divisi">${esc(r.div)}</td><td class="n" data-l="Benar"><b>${r.ok}</b> / ${N}</td><td data-l="Julukan">${esc(tier(r.ok).t)}</td><td data-l="Waktu" style="white-space:nowrap">${esc(fmtDate(r.at))}</td><td data-l="">${canDel(r)?`<button type="button" class="del${armed===r.id?' arm':''}" data-del="${esc(r.id)}">${armed===r.id?'Yakin hapus?':'Hapus'}</button>`:''}</td></tr>`).join('')}</tbody></table>`;
-  const withBits=all.filter(r=>r.bits.length===N);const hard=QS.map((qq,i)=>({qq,p:withBits.length?withBits.filter(r=>r.bits[i]==='0').length/withBits.length*100:0})).filter(x=>x.p>0).sort((a,b)=>b.p-a.p).slice(0,3);
-  $('#kHard').hidden=!hard.length;$('#kHard').innerHTML=`<h2>Paling sering <i class="ac">salah</i>.</h2><ol>${hard.map(x=>`<li><b>${esc(x.qq.k)}</b> <span>(${Math.round(x.p)}% peserta salah). Jawabannya: ${esc(x.qq.o[x.qq.a])}</span></li>`).join('')}</ol>`}
+  const withBits=all.filter(r=>r.bits.length===B);const hard=QS.map((qq,i)=>{const asked=withBits.filter(r=>r.bits[i]==='0'||r.bits[i]==='1');const wrong=asked.filter(r=>r.bits[i]==='0').length;return{qq,n:asked.length,p:asked.length?wrong/asked.length*100:0}}).filter(x=>x.p>0).sort((a,b)=>b.p-a.p||b.n-a.n).slice(0,3);
+  $('#kHard').hidden=!hard.length;$('#kHard').innerHTML=`<h2>Paling sering <i class="ac">salah</i>.</h2><ol>${hard.map(x=>`<li><b>${esc(x.qq.k)}</b> <span>(${Math.round(x.p)}% dari ${x.n} peserta yang dapat soal ini salah). Jawabannya: ${esc(x.qq.o[x.qq.a])}</span></li>`).join('')}</ol>`}
 $('#kQ').addEventListener('input',renderPapan);$('#kRefresh').addEventListener('click',()=>loadSheet());
 $('#kTable').addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;const id=b.dataset.del;
   if(armed!==id){armed=id;clearTimeout(armT);armT=setTimeout(()=>{armed=null;renderPapan()},4000);renderPapan();return}

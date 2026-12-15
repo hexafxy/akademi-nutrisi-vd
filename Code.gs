@@ -5,7 +5,7 @@
  */
 const SHEET_ID = '1fs4qRnSOr9SHqRzIvsX5KfNV77gIAgnf1ilz6fx2S0U'; // Google Sheet "Skor Kuis Produk VitaminDiskon"
 const SHEET_NAME = 'Skor Kuis';
-const HEADERS = ['ID', 'Waktu', 'Nama', 'Divisi', 'Benar', 'Total soal', 'Nilai', 'Julukan', 'Jawaban (1=benar)'];
+const HEADERS = ['ID', 'Waktu', 'Nama', 'Divisi', 'Benar', 'Total soal', 'Nilai', 'Julukan', 'Jawaban per soal bank (1=benar, 0=salah, -=tidak muncul)'];
 
 /**
  * GET ?aksi=rekap : papan skor dalam JSON (dipakai versi GitHub Pages).
@@ -65,7 +65,9 @@ function simpanSkor(rec) {
   if (!id || !nama) throw new Error('Data tidak lengkap');
   const total = Math.max(1, Math.min(50, Math.round(Number(rec.total)) || 15));
   const benar = Math.max(0, Math.min(total, Math.round(Number(rec.ok)) || 0));
-  const bits = /^[01]{1,50}$/.test(String(rec.bits)) ? String(rec.bits) : '';
+  const bits = /^[01-]{1,200}$/.test(String(rec.bits)) ? String(rec.bits) : '';
+  const at = Number(rec.at), now = Date.now();
+  const waktu = (at > now - 60 * 86400000 && at < now + 60000) ? new Date(at) : new Date(); // waktu main asli
 
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
@@ -76,7 +78,7 @@ function simpanSkor(rec) {
       const ids = sh.getRange(2, 1, last - 1, 1).getValues().map(r => String(r[0]));
       if (ids.indexOf(id) > -1) return { ok: true, duplikat: true };
     }
-    sh.appendRow([id, new Date(), nama, teks_(rec.div, 40), benar, total,
+    sh.appendRow([id, waktu, nama, teks_(rec.div, 40), benar, total,
       Math.round(benar / total * 100), teks_(rec.julukan, 40), "'" + bits]);
   } finally {
     lock.releaseLock();

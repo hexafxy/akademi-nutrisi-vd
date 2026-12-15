@@ -2,6 +2,8 @@
 
 Kuis singkat Product Knowledge VitaminDiskon: isi nama, jawab 15 soal produk, lihat skor dan julukan. Ada papan skor untuk semua peserta.
 
+Bank soal berisi 45 soal. Setiap main diambil 15 soal acak: 7 tentang produk terlaris (Blackmores Multivitamins Plus Minerals, Nutrimax D3, I-Folic, Asthin B-Ond, Ultimate Radiance Skin, Bio D3) dan 8 tentang produk lain. Jadi soalnya beda-beda tiap kali main. Kolom "Jawaban per soal bank" di Sheet berisi 45 karakter: 1 benar, 0 salah, - tidak muncul.
+
 Link game: https://hexafxy.github.io/akademi-nutrisi-vd/
 
 ## Isi repo
